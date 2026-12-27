@@ -1,0 +1,19 @@
+@font-face{font-family:Gwen;src:url(../fonts/Gwen-Bold.otf) format("opentype");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--ink:#fdefe6;--soft:#dccbd6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#1b2636;color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#phone{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(#1b2636,#3a2d47 55%,#7d4a50);display:flex;flex-direction:column;align-items:center;padding:8px 22px 14px;text-align:center}
+@media(min-width:521px){body{display:grid;place-items:center;height:100dvh;background:#08090d}#phone{width:375px;height:min(812px,100dvh - 40px);border-radius:46px;box-shadow:0 0 0 9px #14161c,0 0 0 10px #343843}}
+.word{position:relative;display:block;flex:none;background:none;border:0;padding:0;margin:0;color:inherit;cursor:pointer;font-family:Gwen,Georgia,serif;line-height:1;touch-action:manipulation}
+.word span{display:block;visibility:hidden;white-space:nowrap}
+.word canvas{position:absolute;pointer-events:none}
+.word:focus-visible{outline:1px solid var(--soft);outline-offset:6px;border-radius:12px}
+#small{font-size:27px;height:48px;padding:0 14px;display:flex;align-items:center}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+#big{font-size:min(84px,23vw)}
+h1{font:400 28px/1.2 Gwen,Georgia,serif;margin:52px 0 10px}
+p{margin:0;max-width:290px;color:var(--soft)}
+nav{position:relative;width:100%;display:flex;justify-content:space-between;align-items:center}
+nav a{color:var(--soft);text-decoration:none;min-height:48px;display:flex;align-items:center;padding:0 6px}
+nav span{color:var(--soft);opacity:.6;font-size:15px}

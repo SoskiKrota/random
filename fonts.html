@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Шрифты Рандоматора</title>
+<meta name="claude:search" content="Подбор шрифтов для приложения random: выбранная пара 6 как образец и шесть новых пар в том же сказочном направлении, каждая на маленьком экране приложения. Человек вписывает своё слово, смотрит пары в цветах утра, дня, вечера и ночи и выбирает номер.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Alegreya+Sans:wght@400;500&family=Playfair+Display:wght@800&family=Source+Sans+3:wght@400&family=Prata&family=Mulish:wght@400&family=Alice&family=Ysabeau:wght@500&family=Kurale&family=Fira+Sans:wght@400&family=Gabriela&family=Nunito+Sans:wght@400&family=Oranienbaum&family=PT+Sans&display=swap">
+<style>
+:root{color-scheme:light;--bg:#eef0cf;--ink:#1d3184;--soft:#374891;--line:rgba(29,49,132,.3);--orb:radial-gradient(circle at 36% 28%,#fdfbe0 0,#f4f1bb 22%,#f6b9ca 58%,#e38a64 100%);--orbink:#1c2f80}
+:root[data-mode=day]{--bg:#fbf8e0;--ink:#4c2810;--soft:#6b4324;--line:rgba(76,40,16,.3);--orb:radial-gradient(circle at 36% 28%,#fbf8e0 0,#eee47d 30%,#ffbc92 66%,#d57530 100%);--orbink:#4c2810}
+:root[data-mode=evening]{color-scheme:dark;--bg:#4c4335;--ink:#fff0de;--soft:#f3d5b8;--line:rgba(255,240,222,.3);--orb:radial-gradient(circle at 36% 28%,#ffd58d 0,#ffb53e 30%,#ffa770 62%,#df7736 100%);--orbink:#3b3226}
+:root[data-mode=night]{color-scheme:dark;--bg:#032221;--ink:#f3e8fc;--soft:#c3c0ea;--line:rgba(243,232,252,.28);--orb:radial-gradient(circle at 36% 28%,#fbdcff 0,#f6affd 28%,#8d95ef 68%,#473a74 100%);--orbink:#032221}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Alegreya Sans",system-ui,sans-serif;padding:26px 16px 110px;transition:background-color .5s}
+.in{max-width:1180px;margin:auto}
+h1{font-size:30px;font-weight:500;line-height:1.1;margin:0 0 8px}
+.lead{margin:0 0 20px;color:var(--soft);max-width:38em}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+input,button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:24px;min-height:48px;padding:0 20px}
+input{flex:1 1 220px;max-width:420px}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:30px;padding:18px 20px 24px;white-space:normal;min-height:0}
+.card[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.no{align-self:stretch;display:flex;justify-content:space-between;gap:10px;font:16px/1.3 "Alegreya Sans",system-ui,sans-serif;color:var(--soft);margin-bottom:22px;text-align:right}
+.no b{font-weight:500;color:var(--ink);white-space:nowrap}
+.q{font-size:38px;line-height:1.08}
+.t{font-size:16px;line-height:1.45;color:var(--soft);margin:12px 0 26px;max-width:17em}
+.w{font-size:54px;line-height:1.1;max-width:100%;overflow-wrap:anywhere;margin:auto 0}
+.o{width:118px;height:118px;border-radius:50%;background:var(--orb);color:var(--orbink);display:grid;place-items:center;font-size:23px;margin:26px 0 14px;flex:none}
+.s{font-size:15px;color:var(--soft)}
+#pick{position:fixed;left:0;right:0;bottom:0;padding:14px 16px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+#pick button{border-color:currentColor;min-height:44px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="in">
+ <h1>Шесть новых пар шрифтов</h1>
+ <p class="lead">Первым стоит ваш выбор, вариант 6, как образец. Дальше шесть новых в том же духе, с 7 по 12. Впишите своё слово, выберите пару и напишите её номер в чат.</p>
+ <div class="bar"><input id="own" aria-label="Своё слово" placeholder="Своё слово для примера" maxlength="40" autocomplete="off"><button id="mode" type="button"></button></div>
+ <div id="list"></div>
+</div>
+<div id="pick" hidden role="status"><span id="pt"></span><button id="copy" type="button">Скопировать</button></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const F=[
+ ['Yeseva One','Alegreya Sans','образец',.92,1.1],
+ ['Playfair Display','Source Sans 3','театральный, контрастный',.94,1,'800'],
+ ['Prata','Mulish','изящный, с каплями',.86,.96],
+ ['Alice','Ysabeau','книга сказок',1,1.06,'400'],
+ ['Kurale','Fira Sans','округлый, живой',.98,.96],
+ ['Gabriela','Nunito Sans','мягкий, с завитками',.92,.98],
+ ['Oranienbaum','PT Sans','старинный, стройный',1.08,1]];
+let sel=-1;
+F.forEach(([a,b,say,k,m,st],i)=>{const c=document.createElement('button');c.type='button';c.className='card';c.setAttribute('aria-pressed',false);
+ const head=n=>`style="font-family:'${a}',Georgia,serif;font-size:${n*k}px;${st?(st.includes('italic')?'font-style:italic;font-weight:500':'font-weight:'+st):'font-weight:400'}"`,text=n=>`style="font-family:'${b}',system-ui,sans-serif;font-size:${n*m}px"`;
+ c.innerHTML=`<span class="no"><b>Вариант ${i+6}</b><span>${a} и ${b},<br>${say}</span></span><span class="q" ${head(38)}>Из чего выбирать?</span><span class="t" ${text(16)}>Впишите или вставьте сюда слова, места, желания, любые варианты.</span><span class="w" ${head(54)}>старый лес</span><span class="o" ${head(23)}>Узнать</span><span class="s" ${text(15)}>Внутри 12 вариантов</span>`;
+ c.onclick=()=>{sel=i;[...$('list').children].forEach((e,j)=>e.setAttribute('aria-pressed',j==i));$('pt').textContent=`Вариант ${i+6}: ${a} и ${b}`;$('copy').textContent='Скопировать';$('pick').hidden=false};$('list').append(c)});
+$('own').oninput=e=>document.querySelectorAll('.w').forEach(w=>w.textContent=e.target.value.trim()||'старый лес');
+const T=[['morning','Утро'],['day','День'],['evening','Вечер'],['night','Ночь']];let now=3;
+const mode=()=>{document.documentElement.dataset.mode=T[now][0];$('mode').textContent='Цвета: '+T[now][1].toLowerCase()};mode();
+$('mode').onclick=()=>{now=(now+1)%4;mode()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText('Шрифты: '+$('pt').textContent);$('copy').textContent='Скопировано'}catch{$('copy').textContent='Напишите номер в чат'}};
+}
+</script>
+</body>
+</html>

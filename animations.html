@@ -1,0 +1,31 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Все анимации</title>
+<!-- Просмотр всех анимаций центральной кнопки. Рисунок берётся прямо из index.html, поэтому здесь всегда то же, что в приложении -->
+<style>*{box-sizing:border-box}body{margin:0;color:#fdefe6;background:linear-gradient(#1b2636,#3a2d47 54%,#7d4a50) fixed;font:16px/1.3 system-ui,"Segoe UI",sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+h1{font-weight:400;font-size:24px;margin:18px 16px 2px}p{margin:0 16px 12px;opacity:.75}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;padding:0 10px 30px}
+.t{position:relative;aspect-ratio:1/1.12;border-radius:20px;box-shadow:inset 0 0 0 1px #fdefe622;overflow:hidden}
+.t span{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-size:14px;z-index:2}
+.t i{position:absolute;left:50%;top:46%;width:46px;height:46px;margin:-23px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#ffe2c4 0,#ffa770 30%,#c96f86 70%,#57407f 100%);z-index:2}</style></head>
+<body><h1>Все анимации</h1><p id="n"></p><div id="g"></div><canvas id="c"></canvas>
+<script>
+(async()=>{const src=await(await fetch('index.html')).text(),VS=src.match(/const VS=`([\s\S]*?)`;/)[1],FS=src.match(/const FS=`([\s\S]*?)`;/)[1];
+const mold=new Function(src.match(/const mold=[\s\S]*?\n return k=>[^\n]*\}\)\(\);/)[0]+'return mold')();const names=[];for(const m of src.match(/\/\* кручение[\s\S]*?:([\s\S]*?)\*\//)[1].matchAll(/(\d+) ([^,]+?)\s*(?=,|$)/g))names[+m[1]]=m[2];
+const K=names.map((n,i)=>i).filter(i=>i),pal=src.match(/evening:\[\[[^\]]*\],\['([^']+)/)[1].split(' ').slice(10,15).flatMap(h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255));
+document.getElementById('n').textContent=K.length+' штук, повторяются по кругу';
+const T=K.map((k,i)=>{const e=document.createElement('div');e.className='t';e.innerHTML='<i></i><span></span>';const s=names[k];e.lastChild.textContent=(i+1)+'. '+s[0].toUpperCase()+s.slice(1);document.getElementById('g').append(e);return{k,e,b:e.firstChild}});
+const cv=document.getElementById('c'),gl=cv.getContext('webgl',{alpha:true,antialias:false}),pr=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));gl.attachShader(pr,x)}
+gl.bindAttribLocation(pr,0,'a');gl.bindAttribLocation(pr,1,'pt');gl.linkProgram(pr);gl.useProgram(pr);const U={};for(const n of['res','o','wo','sun','amt','t','sw','ang','ring','wave','dim','dpr','c','deep','kind','pull','tau','seed','fin'])U[n]=gl.getUniformLocation(pr,n);
+const N=9000,b=new Float32Array(N*4);for(let i=0;i<N;i++)b.set([(i*.7548776662)%1,(i*.569840291)%1,Math.random(),-.0002-Math.random()*.62],i*4);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,b,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.SCISSOR_TEST);
+gl.uniform3fv(U.c,pal);gl.uniform1f(U.deep,0);gl.uniform1f(U.sw,1);gl.uniform1f(U.dim,1);gl.uniform1f(U.wave,2);gl.uniform1f(U.amt,-1);gl.uniform1f(U.fin,1.8);
+// точки зверей: у каждого своя порция данных
+const poses={};for(const k of K)if(mold(k)){gl.bindBuffer(gl.ARRAY_BUFFER,poses[k]=gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,mold(k).subarray(0,N*4),gl.STATIC_DRAW)}
+const soft=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x));
+function frame(now){const d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!=W*d|0||cv.height!=H*d|0){cv.width=W*d;cv.height=H*d}gl.disable(gl.SCISSOR_TEST);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);
+ T.forEach((q,i)=>{const r=q.e.getBoundingClientRect();if(r.bottom<0||r.top>H)return;const w=r.width,h=r.height,vh=w*1.76,tau=(now/1000+i*.7)%3.9,oy=h*.46;
+  gl.viewport(r.left*d,(H-r.top-vh)*d,w*d,vh*d);gl.scissor(Math.max(0,r.left*d),(H-r.bottom)*d,w*d,h*d);
+  gl.uniform2f(U.res,w,vh);gl.uniform2f(U.o,w/2,oy);gl.uniform2f(U.wo,w/2,oy);gl.uniform3f(U.sun,.3,1.02,0);gl.uniform1f(U.t,now/1000+40);gl.uniform1f(U.ang,now/9000);gl.uniform1f(U.ring,6);gl.uniform1f(U.dpr,d*.56);gl.uniform1f(U.kind,q.k);if(poses[q.k]){gl.bindBuffer(gl.ARRAY_BUFFER,poses[q.k]);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,0,0)}else gl.disableVertexAttribArray(1);gl.uniform1f(U.tau,Math.min(tau,3.2));gl.uniform1f(U.pull,tau>3.2?0:Math.min(1,tau/.8));gl.uniform1f(U.seed,i*1.7);gl.drawArrays(gl.POINTS,0,N);
+  const s=tau>3.2?soft((tau-3.2)/.6):tau<1.3?1-.55*soft(tau/1.25):.45*(1-soft((tau-1.95)/1.2));q.b.style.scale=s.toFixed(3)});requestAnimationFrame(frame)}
+requestAnimationFrame(frame)})();
+</script></body></html>
